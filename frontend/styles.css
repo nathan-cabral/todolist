@@ -890,11 +890,13 @@ select {
   display: none;
 }
 
-.timer-actions button[data-running="true"] .timer-play-icon {
+.timer-actions button[data-running="true"] .timer-play-icon,
+.focus-actions button[data-running="true"] .timer-play-icon {
   display: none;
 }
 
-.timer-actions button[data-running="true"] .timer-pause-icon {
+.timer-actions button[data-running="true"] .timer-pause-icon,
+.focus-actions button[data-running="true"] .timer-pause-icon {
   display: block;
 }
 
@@ -953,6 +955,117 @@ select {
 
 .task-detail__actions {
   justify-content: space-between;
+}
+
+.focus-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.86);
+  backdrop-filter: blur(6px);
+}
+
+.focus-backdrop[hidden] {
+  display: none;
+}
+
+.focus-view {
+  position: relative;
+  width: min(920px, 100%);
+  min-height: min(620px, calc(100vh - 48px));
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  display: grid;
+  place-items: center;
+  padding: 56px 28px;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.4);
+}
+
+.focus-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--heading);
+  background: var(--background);
+  cursor: pointer;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.focus-view__content {
+  width: min(680px, 100%);
+  text-align: center;
+}
+
+.focus-eyebrow {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.focus-view h2 {
+  margin: 0;
+  color: var(--heading);
+  font-size: clamp(24px, 4vw, 36px);
+  overflow-wrap: anywhere;
+}
+
+.focus-message {
+  margin: 16px 0 0;
+  color: var(--slate-text);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.focus-timer {
+  display: block;
+  margin: 16px 0 8px;
+  color: var(--heading);
+  font-size: clamp(76px, 17vw, 148px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+
+.focus-status {
+  min-height: 22px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.focus-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.focus-actions button {
+  min-width: 150px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.focus-actions button svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
 }
 
 .toast {
@@ -1081,5 +1194,37 @@ select {
   .toast {
     right: 16px;
     bottom: 16px;
+  }
+
+  .focus-backdrop {
+    padding: 12px;
+  }
+
+  .focus-view {
+    min-height: min(560px, calc(100vh - 24px));
+    border-radius: 20px;
+    padding: 56px 18px 32px;
+  }
+
+  .focus-close {
+    top: 12px;
+    right: 12px;
+  }
+
+  .focus-timer {
+    font-size: clamp(68px, 20vw, 112px);
+  }
+
+  .focus-message {
+    font-size: 16px;
+  }
+
+  .focus-actions {
+    gap: 8px;
+  }
+
+  .focus-actions button {
+    min-width: 120px;
+    padding-inline: 12px;
   }
 }

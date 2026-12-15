@@ -35,6 +35,14 @@ const timerStartPause = document.getElementById("timerStartPause");
 const timerStartPauseLabel = document.getElementById("timerStartPauseLabel");
 const timerReset = document.getElementById("timerReset");
 const deleteTaskButton = document.getElementById("deleteTask");
+const focusBackdrop = document.getElementById("focusBackdrop");
+const closeFocusViewButton = document.getElementById("closeFocusView");
+const focusTaskTitle = document.getElementById("focusTaskTitle");
+const focusTimerDisplay = document.getElementById("focusTimerDisplay");
+const focusTimerStatus = document.getElementById("focusTimerStatus");
+const focusTimerToggle = document.getElementById("focusTimerToggle");
+const focusTimerToggleLabel = document.getElementById("focusTimerToggleLabel");
+const focusTimerReset = document.getElementById("focusTimerReset");
 const toast = document.getElementById("toast");
 
 const priorityLabels = {
@@ -49,6 +57,7 @@ let selectedTaskId = null;
 let timerInterval = null;
 let toastTimeout = null;
 let isTaskTimerEnabled = false;
+let focusTaskId = null;
 
 function positionAddTaskButton() {
   const isEmpty = tasks.length === 0;
@@ -246,7 +255,7 @@ function renderTasks() {
         task.timerRunning ? `Pausar timer de ${task.title}` : `Iniciar timer de ${task.title}`,
       );
       timerButton.innerHTML = '<svg class="task-timer-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8-13-8Z"/></svg><svg class="task-timer-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM15 5h4v14h-4z"/></svg>';
-      timerButton.addEventListener("click", () => toggleTaskTimer(task, false));
+      timerButton.addEventListener("click", () => toggleTaskTimer(task, false, true));
     }
 
     const remove = document.createElement("button");
@@ -321,6 +330,40 @@ function renderTaskDetails(task) {
   }
 }
 
+function renderFocusView(task) {
+  focusTaskTitle.textContent = task.title;
+  focusTimerDisplay.textContent = task.hasTimer ? formatTime(getRemainingSeconds(task)) : "--:--";
+  focusTimerToggle.dataset.running = String(task.timerRunning);
+  focusTimerToggleLabel.textContent = task.timerRunning ? "Pausar" : "Iniciar";
+  focusTimerToggle.disabled = task.completed || !task.hasTimer;
+  focusTimerReset.disabled = task.completed || !task.hasTimer;
+
+  if (task.completed) {
+    focusTimerStatus.textContent = "Tempo encerrado. Tarefa concluída!";
+  } else if (!task.hasTimer) {
+    focusTimerStatus.textContent = "Adicione um timer para começar.";
+  } else if (task.timerRunning) {
+    focusTimerStatus.textContent = "Timer em andamento. Continue focando!";
+  } else if (task.remainingSeconds !== null) {
+    focusTimerStatus.textContent = "Timer pausado. Retome quando quiser.";
+  } else {
+    focusTimerStatus.textContent = "Pronto para começar?";
+  }
+}
+
+function openFocusView(task) {
+  focusTaskId = task.id;
+  renderFocusView(task);
+  focusBackdrop.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function closeFocusView() {
+  focusBackdrop.hidden = true;
+  document.body.style.overflow = "";
+  focusTaskId = null;
+}
+
 function closeTaskDetails() {
   taskDetailBackdrop.hidden = true;
   document.body.style.overflow = "";
@@ -328,9 +371,15 @@ function closeTaskDetails() {
 }
 
 closeTaskDetailButton.addEventListener("click", closeTaskDetails);
+closeFocusViewButton.addEventListener("click", closeFocusView);
 taskDetailBackdrop.addEventListener("click", (event) => {
   if (event.target === taskDetailBackdrop) {
     closeTaskDetails();
+  }
+});
+focusBackdrop.addEventListener("click", (event) => {
+  if (event.target === focusBackdrop) {
+    closeFocusView();
   }
 });
 
@@ -380,14 +429,15 @@ taskDetailForm.addEventListener("submit", (event) => {
   }
 
   renderTasks();
-  renderTaskDetails(task);
-  showToast("Alterações salvas.");
+  closeTaskDetails();
+  openFocusView(task);
 });
 
-function toggleTaskTimer(task, useDetailDuration) {
+function toggleTaskTimer(task, useDetailDuration, showFocusOnStart) {
   if (!task || !task.hasTimer || task.completed) return;
 
-  if (task.timerRunning) {
+  const wasRunning = task.timerRunning;
+  if (wasRunning) {
     task.remainingSeconds = getRemainingSeconds(task);
     task.timerRunning = false;
     task.timerEndsAt = null;
@@ -408,11 +458,24 @@ function toggleTaskTimer(task, useDetailDuration) {
     renderTaskDetails(task);
   }
   renderTasks();
+  if (!wasRunning && showFocusOnStart) {
+    if (!taskDetailBackdrop.hidden) {
+      closeTaskDetails();
+    }
+    openFocusView(task);
+  } else if (focusTaskId === task.id) {
+    renderFocusView(task);
+  }
 }
 
 timerStartPause.addEventListener("click", () => {
   const task = getTask(selectedTaskId);
-  toggleTaskTimer(task, true);
+  toggleTaskTimer(task, true, true);
+});
+
+focusTimerToggle.addEventListener("click", () => {
+  const task = getTask(focusTaskId);
+  toggleTaskTimer(task, false, false);
 });
 
 timerReset.addEventListener("click", () => {
@@ -424,6 +487,18 @@ timerReset.addEventListener("click", () => {
   task.timerEndsAt = null;
   syncTimerInterval();
   renderTaskDetails(task);
+  renderTasks();
+});
+
+focusTimerReset.addEventListener("click", () => {
+  const task = getTask(focusTaskId);
+  if (!task || !task.hasTimer || task.completed) return;
+
+  task.timerRunning = false;
+  task.remainingSeconds = null;
+  task.timerEndsAt = null;
+  syncTimerInterval();
+  renderFocusView(task);
   renderTasks();
 });
 
@@ -460,6 +535,10 @@ function updateRunningTimers() {
   if (selectedTask) {
     renderTaskDetails(selectedTask);
   }
+  const focusedTask = getTask(focusTaskId);
+  if (focusedTask) {
+    renderFocusView(focusedTask);
+  }
 
   if (completedTasks.length === 1) {
     showToast(`Tempo encerrado: "${completedTasks[0].title}" foi concluída.`);
@@ -472,6 +551,9 @@ function deleteTask(taskId) {
   tasks = tasks.filter((task) => task.id !== taskId);
   if (selectedTaskId === taskId) {
     closeTaskDetails();
+  }
+  if (focusTaskId === taskId) {
+    closeFocusView();
   }
   syncTimerInterval();
   renderTasks();
@@ -494,7 +576,9 @@ function showToast(message) {
 
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
-  if (!taskDetailBackdrop.hidden) {
+  if (!focusBackdrop.hidden) {
+    closeFocusView();
+  } else if (!taskDetailBackdrop.hidden) {
     closeTaskDetails();
   } else if (!modalBackdrop.hidden) {
     closeModal();

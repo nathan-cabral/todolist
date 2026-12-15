@@ -177,6 +177,27 @@
     </section>
   </div>
 
+  <div class="focus-backdrop" id="focusBackdrop" hidden>
+    <section class="focus-view" role="dialog" aria-modal="true" aria-labelledby="focusTaskTitle">
+      <button class="focus-close" id="closeFocusView" type="button" aria-label="Voltar para as tarefas">&times;</button>
+      <div class="focus-view__content">
+        <p class="focus-eyebrow">MOMENTO DE FOCO</p>
+        <h2 id="focusTaskTitle"></h2>
+        <p class="focus-message">Vamos focar!</p>
+        <output class="focus-timer" id="focusTimerDisplay" aria-live="off">25:00</output>
+        <p class="focus-status" id="focusTimerStatus">Pronto para começar?</p>
+        <div class="focus-actions">
+          <button class="button-primary" id="focusTimerToggle" type="button">
+            <svg class="timer-play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8-13-8Z"/></svg>
+            <svg class="timer-pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM15 5h4v14h-4z"/></svg>
+            <span id="focusTimerToggleLabel">Iniciar</span>
+          </button>
+          <button class="button-secondary" id="focusTimerReset" type="button">Reiniciar</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="script.js"></script>
