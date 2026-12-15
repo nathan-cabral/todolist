@@ -153,11 +153,19 @@ select {
   display: none;
 }
 
-:root[data-theme="dark"] .theme-toggle__moon {
+:root:not([data-theme="dark"]) .theme-toggle__sun {
+  display: block;
+}
+
+:root:not([data-theme="dark"]) .theme-toggle__moon {
   display: none;
 }
 
 :root[data-theme="dark"] .theme-toggle__sun {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle__moon {
   display: block;
 }
 

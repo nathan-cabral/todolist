@@ -20,8 +20,7 @@ function setTheme(theme) {
   const isDark = theme === "dark";
   document.documentElement.dataset.theme = isDark ? "dark" : "light";
   themeToggle.setAttribute("aria-pressed", String(isDark));
-  themeToggle.setAttribute("aria-label", isDark ? "Ativar tema claro" : "Ativar tema escuro");
-  themeToggle.querySelector("span").textContent = isDark ? "Tema claro" : "Tema escuro";
+  themeToggle.setAttribute("aria-label", "Mudar tema");
 }
 
 setTheme(localStorage.getItem("todo-theme") || "light");
@@ -48,8 +47,6 @@ document.querySelectorAll(".nav-item").forEach((item) => {
     const labels = {
       hoje: "Meu dia",
       perfil: "Perfil",
-      dias: "Meus dias",
-      listas: "Conjuntos",
     };
     pageTitle.textContent = labels[item.dataset.view];
   });
