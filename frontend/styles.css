@@ -7,9 +7,23 @@
   --bright-blue: #3C93FA;
   --background: #F4F7FB;
   --white: #FFFFFF;
+  --surface: #FFFFFF;
   --text: #223449;
+  --heading: var(--navy);
   --muted: #7D8C9C;
+  --slate-text: var(--slate);
   --border: #E7EDF4;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #172433;
+  --surface: #223449;
+  --text: #E7EEF6;
+  --heading: #E7EEF6;
+  --muted: #A7B5C5;
+  --slate-text: #C4D0DC;
+  --border: #35485D;
 }
 
 * {
@@ -83,19 +97,6 @@ select {
   height: 2px;
   border-radius: 2px;
   background: var(--white);
-  transition: transform 280ms ease, opacity 280ms ease;
-}
-
-.sidebar.collapsed .menu-toggle span:nth-child(1) {
-  transform: translateY(7px) rotate(45deg);
-}
-
-.sidebar.collapsed .menu-toggle span:nth-child(2) {
-  opacity: 0;
-}
-
-.sidebar.collapsed .menu-toggle span:nth-child(3) {
-  transform: translateY(-7px) rotate(-45deg);
 }
 
 .sidebar__nav {
@@ -146,6 +147,18 @@ select {
   color: var(--white);
   background: var(--blue);
   box-shadow: 0 8px 20px rgba(0, 76, 148, 0.24);
+}
+
+.theme-toggle__sun {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle__moon {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle__sun {
+  display: block;
 }
 
 .sidebar.collapsed .nav-item {
@@ -235,7 +248,7 @@ select {
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid var(--border);
-  background: var(--white);
+  background: var(--surface);
 }
 
 .eyebrow {
@@ -248,7 +261,7 @@ select {
 
 .topbar h1 {
   margin: 0;
-  color: var(--navy);
+  color: var(--heading);
   font-size: 30px;
   line-height: 1.1;
 }
@@ -306,7 +319,7 @@ select {
   align-items: center;
   gap: 14px;
   padding: 16px;
-  background: var(--white);
+  background: var(--surface);
   box-shadow: 0 5px 18px rgba(45, 63, 84, 0.04);
 }
 
@@ -334,7 +347,7 @@ select {
 }
 
 .summary-card strong {
-  color: var(--navy);
+  color: var(--heading);
   font-size: 22px;
   line-height: 1;
 }
@@ -349,7 +362,7 @@ select {
   min-height: 430px;
   border: 1px solid var(--border);
   border-radius: 18px;
-  background: var(--white);
+  background: var(--surface);
   box-shadow: 0 8px 24px rgba(45, 63, 84, 0.04);
 }
 
@@ -364,7 +377,7 @@ select {
 
 .task-panel__header h2 {
   margin: 0;
-  color: var(--navy);
+  color: var(--heading);
   font-size: 17px;
 }
 
@@ -375,7 +388,7 @@ select {
   border-radius: 9px;
   display: grid;
   place-items: center;
-  color: var(--slate);
+  color: var(--slate-text);
   background: var(--background);
   cursor: pointer;
 }
@@ -421,7 +434,7 @@ select {
 
 .empty-state h3 {
   margin: 16px 0 5px;
-  color: var(--navy);
+  color: var(--heading);
   font-size: 16px;
 }
 
@@ -439,7 +452,7 @@ select {
   gap: 12px;
   padding: 10px 12px;
   margin-bottom: 9px;
-  background: var(--white);
+  background: var(--surface);
   animation: taskIn 220ms ease;
 }
 
@@ -452,9 +465,9 @@ select {
   width: 22px;
   height: 22px;
   flex: 0 0 22px;
-  border: 2px solid #B7C3CF;
+  border: 2px solid var(--border);
   border-radius: 7px;
-  background: var(--white);
+  background: var(--surface);
   cursor: pointer;
 }
 
@@ -506,7 +519,7 @@ select {
 
 .task-delete:hover {
   color: #C65353;
-  background: #FFF1F1;
+  background: rgba(198, 83, 83, 0.12);
 }
 
 .modal-backdrop {
@@ -528,7 +541,7 @@ select {
   width: min(440px, 100%);
   border-radius: 18px;
   padding: 22px;
-  background: var(--white);
+  background: var(--surface);
   box-shadow: 0 24px 60px rgba(34, 52, 73, 0.24);
   animation: modalIn 180ms ease;
 }
@@ -547,7 +560,7 @@ select {
 
 .modal__header h2 {
   margin: 0;
-  color: var(--navy);
+  color: var(--heading);
   font-size: 20px;
 }
 
@@ -569,7 +582,7 @@ select {
 
 .modal label {
   margin: 12px 0 7px;
-  color: var(--navy);
+  color: var(--heading);
   font-size: 13px;
   font-weight: 700;
 }
@@ -581,7 +594,7 @@ select {
   border-radius: 10px;
   padding: 0 12px;
   color: var(--text);
-  background: var(--white);
+  background: var(--surface);
   outline: none;
 }
 
@@ -609,8 +622,8 @@ select {
 
 .button-secondary {
   border: 1px solid var(--border);
-  color: var(--slate);
-  background: var(--white);
+  color: var(--slate-text);
+  background: var(--surface);
 }
 
 .button-primary {

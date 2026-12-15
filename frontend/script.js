@@ -1,5 +1,6 @@
 const sidebar = document.getElementById("sidebar");
 const menuToggle = document.getElementById("menuToggle");
+const themeToggle = document.getElementById("themeToggle");
 const addTaskButton = document.getElementById("addTaskButton");
 const modalBackdrop = document.getElementById("modalBackdrop");
 const closeModalButton = document.getElementById("closeModal");
@@ -14,6 +15,22 @@ const remainingCount = document.getElementById("remainingCount");
 const pageTitle = document.getElementById("pageTitle");
 
 let tasks = [];
+
+function setTheme(theme) {
+  const isDark = theme === "dark";
+  document.documentElement.dataset.theme = isDark ? "dark" : "light";
+  themeToggle.setAttribute("aria-pressed", String(isDark));
+  themeToggle.setAttribute("aria-label", isDark ? "Ativar tema claro" : "Ativar tema escuro");
+  themeToggle.querySelector("span").textContent = isDark ? "Tema claro" : "Tema escuro";
+}
+
+setTheme(localStorage.getItem("todo-theme") || "light");
+
+themeToggle.addEventListener("click", () => {
+  const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  setTheme(theme);
+  localStorage.setItem("todo-theme", theme);
+});
 
 menuToggle.addEventListener("click", () => {
   const isCollapsed = sidebar.classList.toggle("collapsed");
