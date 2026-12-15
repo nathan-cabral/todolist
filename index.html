@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meu Dia - Lista de Tarefas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__top">
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Fechar menu" aria-expanded="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+
+    <nav class="sidebar__nav" aria-label="Menu principal">
+      <button class="nav-item active" type="button" data-view="hoje">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13Z"/><path d="M8 2v4M16 2v4M4 9h16"/></svg>
+        <span>Meu dia</span>
+      </button>
+      <button class="nav-item" type="button" data-view="perfil">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+        <span>Perfil</span>
+      </button>
+      <button class="nav-item" type="button" data-view="dias">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v3M19 3v3M3 8h18M5 5h14a2 2 0 0 1 2 2v12H3V7a2 2 0 0 1 2-2Z"/><path d="m7 14 3 3 7-7"/></svg>
+        <span>Meus dias</span>
+      </button>
+      <button class="nav-item" type="button" data-view="listas">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+        <span>Conjuntos</span>
+      </button>
+    </nav>
+
+    <button class="profile-card" type="button" aria-label="Abrir perfil">
+      <span class="profile-card__avatar">NL</span>
+      <span class="profile-card__copy">
+        <strong>Nathan Lima</strong>
+        <small>Minha conta</small>
+      </span>
+    </button>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Terça-feira, 15 de dezembro</p>
+        <h1 id="pageTitle">Meu dia</h1>
+      </div>
+      <button class="add-task-button" id="addTaskButton" type="button">
+        <span aria-hidden="true">+</span>
+        <span>Adicionar tarefa</span>
+      </button>
+    </header>
+
+    <section class="content">
+      <div class="summary">
+        <article class="summary-card">
+          <span class="summary-card__icon summary-card__icon--green">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 1-3-6.2"/><path d="m9 11 2 2 7-7"/></svg>
+          </span>
+          <div>
+            <strong id="completedCount">0</strong>
+            <span>Concluidas</span>
+          </div>
+        </article>
+        <article class="summary-card">
+          <span class="summary-card__icon summary-card__icon--blue">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </span>
+          <div>
+            <strong id="remainingCount">0</strong>
+            <span>Para fazer</span>
+          </div>
+        </article>
+      </div>
+
+      <section class="task-panel" aria-labelledby="taskHeading">
+        <div class="task-panel__header">
+          <h2 id="taskHeading">Tarefas</h2>
+          <button class="filter-button" type="button" aria-label="Filtrar tarefas">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7v5l-4 2v-7L4 5Z"/></svg>
+          </button>
+        </div>
+
+        <div class="task-list" id="taskList">
+          <div class="empty-state" id="emptyState">
+            <span class="empty-state__icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+            </span>
+            <h3>Nenhuma tarefa ainda</h3>
+            <p>Adicione sua primeira tarefa e organize o seu dia.</p>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal__header">
+        <h2 id="modalTitle">Nova tarefa</h2>
+        <button class="modal__close" id="closeModal" type="button" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="taskForm">
+        <label for="taskTitle">Nome da tarefa</label>
+        <input id="taskTitle" name="taskTitle" type="text" placeholder="Ex: Estudar para a prova" maxlength="80" required>
+        <label for="taskCategory">Conjunto</label>
+        <select id="taskCategory" name="taskCategory">
+          <option value="Pessoal">Pessoal</option>
+          <option value="Trabalho">Trabalho</option>
+          <option value="Estudos">Estudos</option>
+          <option value="Casa">Casa</option>
+        </select>
+        <div class="modal__actions">
+          <button class="button-secondary" id="cancelModal" type="button">Cancelar</button>
+          <button class="button-primary" type="submit">Adicionar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
