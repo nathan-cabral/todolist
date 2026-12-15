@@ -56,8 +56,8 @@
       </button>
     </header>
 
-    <section class="content">
-      <div class="summary">
+    <section class="content is-empty">
+      <div class="summary" id="summary">
         <article class="summary-card">
           <span class="summary-card__icon summary-card__icon--green">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 1-3-6.2"/><path d="m9 11 2 2 7-7"/></svg>
@@ -78,21 +78,14 @@
         </article>
       </div>
 
-      <section class="task-panel" aria-labelledby="taskHeading">
+      <section class="task-panel is-empty" aria-labelledby="taskHeading">
         <div class="task-panel__header">
           <h2 id="taskHeading">Tarefas</h2>
-          <button class="filter-button" type="button" aria-label="Filtrar tarefas">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7v5l-4 2v-7L4 5Z"/></svg>
-          </button>
         </div>
 
         <div class="task-list" id="taskList">
           <div class="empty-state" id="emptyState">
-            <span class="empty-state__icon">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
-            </span>
-            <h3>Nenhuma tarefa ainda</h3>
-            <p>Adicione sua primeira tarefa e organize o seu dia.</p>
+            <h3>O que vamos fazer hoje?</h3>
           </div>
         </div>
       </section>
@@ -108,12 +101,12 @@
       <form id="taskForm">
         <label for="taskTitle">Nome da tarefa</label>
         <input id="taskTitle" name="taskTitle" type="text" placeholder="Ex: Estudar para a prova" maxlength="80" required>
-        <label for="taskCategory">Conjunto</label>
-        <select id="taskCategory" name="taskCategory">
-          <option value="Pessoal">Pessoal</option>
-          <option value="Trabalho">Trabalho</option>
-          <option value="Estudos">Estudos</option>
-          <option value="Casa">Casa</option>
+        <label for="taskPriority">Prioridade</label>
+        <select id="taskPriority" name="taskPriority">
+          <option value="none">Sem prioridade</option>
+          <option value="low">Baixa</option>
+          <option value="medium">Média</option>
+          <option value="high">Alta</option>
         </select>
         <div class="modal__actions">
           <button class="button-secondary" id="cancelModal" type="button">Cancelar</button>
@@ -122,6 +115,47 @@
       </form>
     </div>
   </div>
+
+  <div class="modal-backdrop" id="taskDetailBackdrop" hidden>
+    <section class="modal task-detail-modal" role="dialog" aria-modal="true" aria-labelledby="taskDetailHeading">
+      <div class="modal__header">
+        <h2 id="taskDetailHeading">Detalhes da tarefa</h2>
+        <button class="modal__close" id="closeTaskDetail" type="button" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="taskDetailForm">
+        <label for="detailTaskTitle">Tarefa</label>
+        <input id="detailTaskTitle" name="detailTaskTitle" type="text" maxlength="80" required>
+        <label for="detailTaskPriority">Prioridade</label>
+        <select id="detailTaskPriority" name="detailTaskPriority">
+          <option value="none">Sem prioridade</option>
+          <option value="low">Baixa</option>
+          <option value="medium">Média</option>
+          <option value="high">Alta</option>
+        </select>
+
+        <section class="timer-panel" aria-label="Timer da tarefa">
+          <div class="timer-panel__heading">
+            <h3>Timer</h3>
+            <label for="timerDuration">Minutos</label>
+          </div>
+          <input id="timerDuration" name="timerDuration" type="number" min="1" max="240" value="25" required>
+          <output class="timer-display" id="timerDisplay" aria-live="off">25:00</output>
+          <p class="timer-status" id="timerStatus">Defina o tempo e inicie quando estiver pronta.</p>
+          <div class="timer-actions">
+            <button class="button-primary" id="timerStartPause" type="button">Iniciar</button>
+            <button class="button-secondary" id="timerReset" type="button">Reiniciar</button>
+          </div>
+        </section>
+
+        <div class="modal__actions task-detail__actions">
+          <button class="button-danger" id="deleteTask" type="button">Excluir tarefa</button>
+          <button class="button-primary" type="submit">Salvar alterações</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="script.js"></script>
 </body>

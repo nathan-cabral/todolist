@@ -7,14 +7,39 @@ const closeModalButton = document.getElementById("closeModal");
 const cancelModalButton = document.getElementById("cancelModal");
 const taskForm = document.getElementById("taskForm");
 const taskTitle = document.getElementById("taskTitle");
-const taskCategory = document.getElementById("taskCategory");
+const taskPriority = document.getElementById("taskPriority");
 const taskList = document.getElementById("taskList");
 const emptyState = document.getElementById("emptyState");
+const summary = document.getElementById("summary");
+const taskPanel = document.querySelector(".task-panel");
+const content = document.querySelector(".content");
 const completedCount = document.getElementById("completedCount");
 const remainingCount = document.getElementById("remainingCount");
 const pageTitle = document.getElementById("pageTitle");
+const taskDetailBackdrop = document.getElementById("taskDetailBackdrop");
+const closeTaskDetailButton = document.getElementById("closeTaskDetail");
+const taskDetailForm = document.getElementById("taskDetailForm");
+const detailTaskTitle = document.getElementById("detailTaskTitle");
+const detailTaskPriority = document.getElementById("detailTaskPriority");
+const timerDuration = document.getElementById("timerDuration");
+const timerDisplay = document.getElementById("timerDisplay");
+const timerStatus = document.getElementById("timerStatus");
+const timerStartPause = document.getElementById("timerStartPause");
+const timerReset = document.getElementById("timerReset");
+const deleteTaskButton = document.getElementById("deleteTask");
+const toast = document.getElementById("toast");
+
+const priorityLabels = {
+  low: "Prioridade baixa",
+  medium: "Prioridade média",
+  high: "Prioridade alta",
+};
 
 let tasks = [];
+let nextTaskId = 1;
+let selectedTaskId = null;
+let timerInterval = null;
+let toastTimeout = null;
 
 function setTheme(theme) {
   const isDark = theme === "dark";
@@ -37,9 +62,9 @@ menuToggle.addEventListener("click", () => {
   menuToggle.setAttribute("aria-label", isCollapsed ? "Abrir menu" : "Fechar menu");
 });
 
-document.querySelectorAll(".nav-item").forEach((item) => {
+document.querySelectorAll(".nav-item[data-view]").forEach((item) => {
   item.addEventListener("click", () => {
-    document.querySelectorAll(".nav-item").forEach((navItem) => {
+    document.querySelectorAll(".nav-item[data-view]").forEach((navItem) => {
       navItem.classList.remove("active");
     });
     item.classList.add("active");
@@ -74,30 +99,54 @@ modalBackdrop.addEventListener("click", (event) => {
   }
 });
 
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !modalBackdrop.hidden) {
-    closeModal();
+function getTask(taskId) {
+  return tasks.find((task) => task.id === taskId);
+}
+
+function getRemainingSeconds(task) {
+  if (task.timerRunning) {
+    return Math.max(0, Math.ceil((task.timerEndsAt - Date.now()) / 1000));
   }
-});
+  if (task.remainingSeconds !== null) {
+    return task.remainingSeconds;
+  }
+  return task.timerDuration * 60;
+}
+
+function formatTime(seconds) {
+  const minutes = Math.floor(seconds / 60).toString().padStart(2, "0");
+  const remaining = (seconds % 60).toString().padStart(2, "0");
+  return `${minutes}:${remaining}`;
+}
 
 function updateCounters() {
   const completed = tasks.filter((task) => task.completed).length;
   completedCount.textContent = completed;
   remainingCount.textContent = tasks.length - completed;
   emptyState.classList.toggle("hidden", tasks.length > 0);
+  summary.classList.toggle("hidden", tasks.length === 0);
+  content.classList.toggle("is-empty", tasks.length === 0);
+  taskPanel.classList.toggle("is-empty", tasks.length === 0);
 }
 
 taskForm.addEventListener("submit", (event) => {
   event.preventDefault();
 
   const title = taskTitle.value.trim();
-  if (!title) return;
+  if (!title) {
+    taskTitle.focus();
+    return;
+  }
 
   tasks.push({
-    id: Date.now(),
+    id: nextTaskId++,
     title,
-    category: taskCategory.value,
+    priority: taskPriority.value,
     completed: false,
+    timerDuration: 25,
+    remainingSeconds: null,
+    timerEndsAt: null,
+    timerRunning: false,
   });
 
   renderTasks();
@@ -115,37 +164,244 @@ function renderTasks() {
     const check = document.createElement("button");
     check.type = "button";
     check.className = `task-check${task.completed ? " completed" : ""}`;
-    check.setAttribute("aria-label", task.completed ? "Marcar como pendente" : "Marcar como concluida");
+    check.setAttribute("aria-label", task.completed ? "Marcar como pendente" : "Marcar como concluída");
+    check.setAttribute("aria-pressed", String(task.completed));
 
-    const copy = document.createElement("div");
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "task-open";
+    open.setAttribute("aria-label", `Visualizar tarefa: ${task.title}`);
+
+    const copy = document.createElement("span");
     copy.className = "task-copy";
 
     const title = document.createElement("strong");
     title.textContent = task.title;
+    copy.append(title);
 
-    const category = document.createElement("small");
-    category.textContent = task.category;
+    if (task.priority !== "none") {
+      const priority = document.createElement("span");
+      priority.className = `priority-badge priority-${task.priority}`;
+      priority.textContent = priorityLabels[task.priority];
+      copy.append(priority);
+    }
+
+    if (task.timerRunning) {
+      const timerBadge = document.createElement("span");
+      timerBadge.className = "priority-badge task-timer-badge";
+      timerBadge.textContent = `Timer ${formatTime(getRemainingSeconds(task))}`;
+      copy.append(timerBadge);
+    }
+
+    open.append(copy);
+    open.addEventListener("click", () => openTaskDetails(task.id));
 
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "task-delete";
     remove.setAttribute("aria-label", `Excluir ${task.title}`);
     remove.textContent = "×";
+    remove.addEventListener("click", () => deleteTask(task.id));
 
-    copy.append(title, category);
-    item.append(check, copy, remove);
+    item.append(check, open, remove);
     taskList.append(item);
 
     check.addEventListener("click", () => {
       task.completed = !task.completed;
+      if (task.completed) {
+        if (task.timerRunning) {
+          task.remainingSeconds = getRemainingSeconds(task);
+        }
+        task.timerRunning = false;
+        task.timerEndsAt = null;
+      }
+      syncTimerInterval();
       renderTasks();
-    });
-
-    remove.addEventListener("click", () => {
-      tasks = tasks.filter((currentTask) => currentTask.id !== task.id);
-      renderTasks();
+      if (selectedTaskId === task.id) {
+        renderTaskDetails(task);
+      }
     });
   });
 
   updateCounters();
 }
+
+function openTaskDetails(taskId) {
+  const task = getTask(taskId);
+  if (!task) return;
+
+  selectedTaskId = taskId;
+  renderTaskDetails(task);
+  taskDetailBackdrop.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function renderTaskDetails(task) {
+  detailTaskTitle.value = task.title;
+  detailTaskPriority.value = task.priority;
+  timerDuration.value = task.timerDuration;
+  timerDuration.disabled = task.timerRunning;
+  timerDisplay.textContent = formatTime(getRemainingSeconds(task));
+  timerStartPause.textContent = task.timerRunning ? "Pausar" : "Iniciar";
+  timerStartPause.disabled = task.completed;
+  timerReset.disabled = false;
+
+  if (task.completed) {
+    timerStatus.textContent = "Tarefa concluída.";
+  } else if (task.timerRunning) {
+    timerStatus.textContent = "Timer em andamento.";
+  } else if (task.remainingSeconds !== null) {
+    timerStatus.textContent = "Timer pausado.";
+  } else {
+    timerStatus.textContent = "Defina o tempo e inicie quando quiser.";
+  }
+}
+
+function closeTaskDetails() {
+  taskDetailBackdrop.hidden = true;
+  document.body.style.overflow = "";
+  selectedTaskId = null;
+}
+
+closeTaskDetailButton.addEventListener("click", closeTaskDetails);
+taskDetailBackdrop.addEventListener("click", (event) => {
+  if (event.target === taskDetailBackdrop) {
+    closeTaskDetails();
+  }
+});
+
+taskDetailForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const task = getTask(selectedTaskId);
+  if (!task) return;
+
+  const title = detailTaskTitle.value.trim();
+  if (!title) {
+    detailTaskTitle.focus();
+    return;
+  }
+
+  task.title = title;
+  task.priority = detailTaskPriority.value;
+  if (!task.timerRunning) {
+    task.timerDuration = Number(timerDuration.value);
+    if (task.remainingSeconds !== null && !task.completed) {
+      task.remainingSeconds = task.timerDuration * 60;
+    }
+  }
+
+  renderTasks();
+  renderTaskDetails(task);
+  showToast("Alterações salvas.");
+});
+
+timerStartPause.addEventListener("click", () => {
+  const task = getTask(selectedTaskId);
+  if (!task || task.completed) return;
+
+  if (task.timerRunning) {
+    task.remainingSeconds = getRemainingSeconds(task);
+    task.timerRunning = false;
+    task.timerEndsAt = null;
+  } else {
+    if (!timerDuration.reportValidity()) return;
+
+    task.timerDuration = Number(timerDuration.value);
+    if (task.remainingSeconds === null || task.remainingSeconds <= 0) {
+      task.remainingSeconds = task.timerDuration * 60;
+    }
+    task.timerEndsAt = Date.now() + task.remainingSeconds * 1000;
+    task.timerRunning = true;
+  }
+
+  syncTimerInterval();
+  renderTaskDetails(task);
+  renderTasks();
+});
+
+timerReset.addEventListener("click", () => {
+  const task = getTask(selectedTaskId);
+  if (!task) return;
+
+  task.timerRunning = false;
+  task.remainingSeconds = null;
+  task.timerEndsAt = null;
+  syncTimerInterval();
+  renderTaskDetails(task);
+  renderTasks();
+});
+
+function syncTimerInterval() {
+  const hasRunningTimer = tasks.some((task) => task.timerRunning);
+  if (hasRunningTimer && timerInterval === null) {
+    timerInterval = window.setInterval(updateRunningTimers, 1000);
+  } else if (!hasRunningTimer && timerInterval !== null) {
+    window.clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function updateRunningTimers() {
+  const completedTasks = [];
+
+  tasks.forEach((task) => {
+    if (!task.timerRunning) return;
+
+    const remaining = getRemainingSeconds(task);
+    if (remaining === 0) {
+      task.remainingSeconds = 0;
+      task.timerEndsAt = null;
+      task.timerRunning = false;
+      task.completed = true;
+      completedTasks.push(task);
+    }
+  });
+
+  syncTimerInterval();
+  renderTasks();
+
+  const selectedTask = getTask(selectedTaskId);
+  if (selectedTask) {
+    renderTaskDetails(selectedTask);
+  }
+
+  if (completedTasks.length === 1) {
+    showToast(`Tempo encerrado: "${completedTasks[0].title}" foi concluída.`);
+  } else if (completedTasks.length > 1) {
+    showToast(`${completedTasks.length} tarefas foram concluídas pelo timer.`);
+  }
+}
+
+function deleteTask(taskId) {
+  tasks = tasks.filter((task) => task.id !== taskId);
+  if (selectedTaskId === taskId) {
+    closeTaskDetails();
+  }
+  syncTimerInterval();
+  renderTasks();
+}
+
+deleteTaskButton.addEventListener("click", () => {
+  if (selectedTaskId !== null) {
+    deleteTask(selectedTaskId);
+  }
+});
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.hidden = false;
+  window.clearTimeout(toastTimeout);
+  toastTimeout = window.setTimeout(() => {
+    toast.hidden = true;
+  }, 4500);
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  if (!taskDetailBackdrop.hidden) {
+    closeTaskDetails();
+  } else if (!modalBackdrop.hidden) {
+    closeModal();
+  }
+});
