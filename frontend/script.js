@@ -8,6 +8,11 @@ const cancelModalButton = document.getElementById("cancelModal");
 const taskForm = document.getElementById("taskForm");
 const taskTitle = document.getElementById("taskTitle");
 const taskPriority = document.getElementById("taskPriority");
+const taskTimerEnabled = document.getElementById("taskTimerEnabled");
+const taskTimerOptions = document.getElementById("taskTimerOptions");
+const taskTimerDuration = document.getElementById("taskTimerDuration");
+const customizationToggle = document.getElementById("customizationToggle");
+const customizationPanel = document.getElementById("customizationPanel");
 const taskList = document.getElementById("taskList");
 const emptyState = document.getElementById("emptyState");
 const summary = document.getElementById("summary");
@@ -21,6 +26,8 @@ const closeTaskDetailButton = document.getElementById("closeTaskDetail");
 const taskDetailForm = document.getElementById("taskDetailForm");
 const detailTaskTitle = document.getElementById("detailTaskTitle");
 const detailTaskPriority = document.getElementById("detailTaskPriority");
+const detailTimerEnabled = document.getElementById("detailTimerEnabled");
+const timerControls = document.getElementById("timerControls");
 const timerDuration = document.getElementById("timerDuration");
 const timerDisplay = document.getElementById("timerDisplay");
 const timerStatus = document.getElementById("timerStatus");
@@ -87,11 +94,29 @@ function closeModal() {
   modalBackdrop.hidden = true;
   document.body.style.overflow = "";
   taskForm.reset();
+  customizationPanel.hidden = true;
+  customizationToggle.setAttribute("aria-expanded", "false");
+  taskTimerOptions.hidden = true;
+  taskTimerDuration.disabled = true;
 }
 
 addTaskButton.addEventListener("click", openModal);
 closeModalButton.addEventListener("click", closeModal);
 cancelModalButton.addEventListener("click", closeModal);
+
+customizationToggle.addEventListener("click", () => {
+  const isExpanded = customizationToggle.getAttribute("aria-expanded") !== "true";
+  customizationToggle.setAttribute("aria-expanded", String(isExpanded));
+  customizationPanel.hidden = !isExpanded;
+});
+
+taskTimerEnabled.addEventListener("change", () => {
+  taskTimerOptions.hidden = !taskTimerEnabled.checked;
+  taskTimerDuration.disabled = !taskTimerEnabled.checked;
+  if (taskTimerEnabled.checked) {
+    taskTimerDuration.focus();
+  }
+});
 
 modalBackdrop.addEventListener("click", (event) => {
   if (event.target === modalBackdrop) {
@@ -143,7 +168,8 @@ taskForm.addEventListener("submit", (event) => {
     title,
     priority: taskPriority.value,
     completed: false,
-    timerDuration: 25,
+    hasTimer: taskTimerEnabled.checked,
+    timerDuration: taskTimerEnabled.checked ? Number(taskTimerDuration.value) : 25,
     remainingSeconds: null,
     timerEndsAt: null,
     timerRunning: false,
@@ -239,15 +265,19 @@ function openTaskDetails(taskId) {
 function renderTaskDetails(task) {
   detailTaskTitle.value = task.title;
   detailTaskPriority.value = task.priority;
+  detailTimerEnabled.checked = task.hasTimer;
+  timerControls.hidden = !task.hasTimer;
   timerDuration.value = task.timerDuration;
-  timerDuration.disabled = task.timerRunning;
+  timerDuration.disabled = !task.hasTimer || task.timerRunning;
   timerDisplay.textContent = formatTime(getRemainingSeconds(task));
   timerStartPause.textContent = task.timerRunning ? "Pausar" : "Iniciar";
-  timerStartPause.disabled = task.completed;
-  timerReset.disabled = false;
+  timerStartPause.disabled = task.completed || !task.hasTimer;
+  timerReset.disabled = !task.hasTimer;
 
   if (task.completed) {
     timerStatus.textContent = "Tarefa concluída.";
+  } else if (!task.hasTimer) {
+    timerStatus.textContent = "Ative o timer para definir um tempo.";
   } else if (task.timerRunning) {
     timerStatus.textContent = "Timer em andamento.";
   } else if (task.remainingSeconds !== null) {
@@ -270,6 +300,24 @@ taskDetailBackdrop.addEventListener("click", (event) => {
   }
 });
 
+detailTimerEnabled.addEventListener("change", () => {
+  const task = getTask(selectedTaskId);
+  if (!task) return;
+
+  task.hasTimer = detailTimerEnabled.checked;
+  if (!task.hasTimer) {
+    task.timerRunning = false;
+    task.remainingSeconds = null;
+    task.timerEndsAt = null;
+  } else {
+    task.timerDuration = Number(timerDuration.value) || task.timerDuration;
+  }
+
+  syncTimerInterval();
+  renderTaskDetails(task);
+  renderTasks();
+});
+
 taskDetailForm.addEventListener("submit", (event) => {
   event.preventDefault();
 
@@ -282,9 +330,16 @@ taskDetailForm.addEventListener("submit", (event) => {
     return;
   }
 
+  if (detailTimerEnabled.checked && !timerDuration.reportValidity()) return;
+
   task.title = title;
   task.priority = detailTaskPriority.value;
-  if (!task.timerRunning) {
+  task.hasTimer = detailTimerEnabled.checked;
+  if (!task.hasTimer) {
+    task.timerRunning = false;
+    task.remainingSeconds = null;
+    task.timerEndsAt = null;
+  } else if (!task.timerRunning) {
     task.timerDuration = Number(timerDuration.value);
     if (task.remainingSeconds !== null && !task.completed) {
       task.remainingSeconds = task.timerDuration * 60;
@@ -298,7 +353,7 @@ taskDetailForm.addEventListener("submit", (event) => {
 
 timerStartPause.addEventListener("click", () => {
   const task = getTask(selectedTaskId);
-  if (!task || task.completed) return;
+  if (!task || !task.hasTimer || task.completed) return;
 
   if (task.timerRunning) {
     task.remainingSeconds = getRemainingSeconds(task);
@@ -322,7 +377,7 @@ timerStartPause.addEventListener("click", () => {
 
 timerReset.addEventListener("click", () => {
   const task = getTask(selectedTaskId);
-  if (!task) return;
+  if (!task || !task.hasTimer) return;
 
   task.timerRunning = false;
   task.remainingSeconds = null;
