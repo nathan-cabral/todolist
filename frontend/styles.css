@@ -467,6 +467,20 @@ select {
   font-size: 20px;
 }
 
+#emptyAddTaskButtonSlot {
+  margin-top: 20px;
+}
+
+.add-task-button--empty {
+  width: auto;
+  padding-right: 18px;
+}
+
+.topbar__actions {
+  display: flex;
+  align-items: center;
+}
+
 .task-item {
   min-height: 62px;
   border: 1px solid var(--border);
@@ -564,6 +578,46 @@ select {
 .task-item.completed .task-copy strong {
   color: var(--muted);
   text-decoration: line-through;
+}
+
+.task-timer-toggle {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--blue);
+  background: var(--background);
+  cursor: pointer;
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
+}
+
+.task-timer-toggle:hover:not(:disabled) {
+  border-color: var(--mint);
+  color: #0B986D;
+  background: rgba(29, 189, 142, 0.1);
+}
+
+.task-timer-toggle svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.task-timer-pause,
+.task-timer-toggle[data-running="true"] .task-timer-play {
+  display: none;
+}
+
+.task-timer-toggle[data-running="true"] .task-timer-pause {
+  display: block;
+}
+
+.task-timer-toggle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .task-delete {
@@ -670,62 +724,62 @@ select {
   box-shadow: 0 0 0 3px rgba(60, 147, 250, 0.12);
 }
 
-.customization-toggle {
-  margin-top: 14px;
-  border: 0;
-  padding: 4px 0;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--blue);
-  background: transparent;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.customization-toggle span {
-  display: inline-block;
-  transition: transform 160ms ease;
-}
-
-.customization-toggle[aria-expanded="true"] span {
-  transform: rotate(180deg);
-}
-
-.customization-panel {
-  margin-top: 8px;
+.timer-config-button {
+  width: 100%;
+  min-height: 42px;
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 13px;
-  background: var(--background);
-}
-
-.customization-panel[hidden],
-#timerControls[hidden],
-.timer-duration-field[hidden] {
-  display: none;
-}
-
-.checkbox-label {
-  margin: 0 !important;
+  border-radius: 10px;
+  margin-top: 14px;
+  padding: 0 12px;
   display: flex;
   align-items: center;
   gap: 9px;
-  color: var(--text) !important;
-  font-size: 13px !important;
-  font-weight: 600 !important;
+  color: var(--slate-text);
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
 }
 
-.checkbox-label input {
-  width: 17px;
-  height: 17px;
-  flex: 0 0 17px;
-  margin: 0;
-  padding: 0;
-  accent-color: var(--mint);
-  cursor: pointer;
+.timer-config-button:hover {
+  border-color: var(--bright-blue);
+  color: var(--blue);
+}
+
+.timer-config-button[aria-pressed="true"] {
+  border-color: var(--mint);
+  color: var(--mint);
+  background: rgba(29, 189, 142, 0.08);
+}
+
+.timer-config-button svg {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.timer-config-indicator {
+  width: 22px;
+  height: 22px;
+  margin-left: auto;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  background: var(--background);
+  font-size: 17px;
+  line-height: 1;
+}
+
+.timer-duration-field[hidden],
+#timerControls[hidden],
+.task-timer-options[hidden] {
+  display: none;
 }
 
 .timer-duration-field {
@@ -746,12 +800,6 @@ select {
   border-radius: 14px;
   padding: 16px;
   background: var(--background);
-}
-
-.timer-panel > h3 {
-  margin: 0 0 12px;
-  color: var(--heading);
-  font-size: 15px;
 }
 
 .timer-display {
@@ -795,6 +843,28 @@ select {
 
 .timer-actions button {
   min-width: 104px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.timer-actions button svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.timer-pause-icon {
+  display: none;
+}
+
+.timer-actions button[data-running="true"] .timer-play-icon {
+  display: none;
+}
+
+.timer-actions button[data-running="true"] .timer-pause-icon {
+  display: block;
 }
 
 .modal__actions {
@@ -921,6 +991,15 @@ select {
 
   .add-task-button span:last-child {
     display: none;
+  }
+
+  .add-task-button--empty {
+    width: auto;
+    padding-right: 18px;
+  }
+
+  .add-task-button--empty span:last-child {
+    display: inline;
   }
 
   .content {

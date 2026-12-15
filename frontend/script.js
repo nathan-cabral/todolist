@@ -2,17 +2,17 @@ const sidebar = document.getElementById("sidebar");
 const menuToggle = document.getElementById("menuToggle");
 const themeToggle = document.getElementById("themeToggle");
 const addTaskButton = document.getElementById("addTaskButton");
+const topbarActions = document.getElementById("topbarActions");
+const emptyAddTaskButtonSlot = document.getElementById("emptyAddTaskButtonSlot");
 const modalBackdrop = document.getElementById("modalBackdrop");
 const closeModalButton = document.getElementById("closeModal");
 const cancelModalButton = document.getElementById("cancelModal");
 const taskForm = document.getElementById("taskForm");
 const taskTitle = document.getElementById("taskTitle");
 const taskPriority = document.getElementById("taskPriority");
-const taskTimerEnabled = document.getElementById("taskTimerEnabled");
 const taskTimerOptions = document.getElementById("taskTimerOptions");
 const taskTimerDuration = document.getElementById("taskTimerDuration");
-const customizationToggle = document.getElementById("customizationToggle");
-const customizationPanel = document.getElementById("customizationPanel");
+const taskTimerToggle = document.getElementById("taskTimerToggle");
 const taskList = document.getElementById("taskList");
 const emptyState = document.getElementById("emptyState");
 const summary = document.getElementById("summary");
@@ -26,12 +26,13 @@ const closeTaskDetailButton = document.getElementById("closeTaskDetail");
 const taskDetailForm = document.getElementById("taskDetailForm");
 const detailTaskTitle = document.getElementById("detailTaskTitle");
 const detailTaskPriority = document.getElementById("detailTaskPriority");
-const detailTimerEnabled = document.getElementById("detailTimerEnabled");
+const detailTimerToggle = document.getElementById("detailTimerToggle");
 const timerControls = document.getElementById("timerControls");
 const timerDuration = document.getElementById("timerDuration");
 const timerDisplay = document.getElementById("timerDisplay");
 const timerStatus = document.getElementById("timerStatus");
 const timerStartPause = document.getElementById("timerStartPause");
+const timerStartPauseLabel = document.getElementById("timerStartPauseLabel");
 const timerReset = document.getElementById("timerReset");
 const deleteTaskButton = document.getElementById("deleteTask");
 const toast = document.getElementById("toast");
@@ -47,6 +48,16 @@ let nextTaskId = 1;
 let selectedTaskId = null;
 let timerInterval = null;
 let toastTimeout = null;
+let isTaskTimerEnabled = false;
+
+function positionAddTaskButton() {
+  const isEmpty = tasks.length === 0;
+  const target = isEmpty ? emptyAddTaskButtonSlot : topbarActions;
+  target.append(addTaskButton);
+  addTaskButton.classList.toggle("add-task-button--empty", isEmpty);
+}
+
+positionAddTaskButton();
 
 function setTheme(theme) {
   const isDark = theme === "dark";
@@ -94,8 +105,10 @@ function closeModal() {
   modalBackdrop.hidden = true;
   document.body.style.overflow = "";
   taskForm.reset();
-  customizationPanel.hidden = true;
-  customizationToggle.setAttribute("aria-expanded", "false");
+  isTaskTimerEnabled = false;
+  taskTimerToggle.setAttribute("aria-expanded", "false");
+  taskTimerToggle.setAttribute("aria-pressed", "false");
+  taskTimerToggle.querySelector(".timer-config-indicator").textContent = "+";
   taskTimerOptions.hidden = true;
   taskTimerDuration.disabled = true;
 }
@@ -104,16 +117,14 @@ addTaskButton.addEventListener("click", openModal);
 closeModalButton.addEventListener("click", closeModal);
 cancelModalButton.addEventListener("click", closeModal);
 
-customizationToggle.addEventListener("click", () => {
-  const isExpanded = customizationToggle.getAttribute("aria-expanded") !== "true";
-  customizationToggle.setAttribute("aria-expanded", String(isExpanded));
-  customizationPanel.hidden = !isExpanded;
-});
-
-taskTimerEnabled.addEventListener("change", () => {
-  taskTimerOptions.hidden = !taskTimerEnabled.checked;
-  taskTimerDuration.disabled = !taskTimerEnabled.checked;
-  if (taskTimerEnabled.checked) {
+taskTimerToggle.addEventListener("click", () => {
+  isTaskTimerEnabled = !isTaskTimerEnabled;
+  taskTimerToggle.setAttribute("aria-expanded", String(isTaskTimerEnabled));
+  taskTimerToggle.setAttribute("aria-pressed", String(isTaskTimerEnabled));
+  taskTimerToggle.querySelector(".timer-config-indicator").textContent = isTaskTimerEnabled ? "✓" : "+";
+  taskTimerOptions.hidden = !isTaskTimerEnabled;
+  taskTimerDuration.disabled = !isTaskTimerEnabled;
+  if (isTaskTimerEnabled) {
     taskTimerDuration.focus();
   }
 });
@@ -152,6 +163,7 @@ function updateCounters() {
   summary.classList.toggle("hidden", tasks.length === 0);
   content.classList.toggle("is-empty", tasks.length === 0);
   taskPanel.classList.toggle("is-empty", tasks.length === 0);
+  positionAddTaskButton();
 }
 
 taskForm.addEventListener("submit", (event) => {
@@ -168,8 +180,8 @@ taskForm.addEventListener("submit", (event) => {
     title,
     priority: taskPriority.value,
     completed: false,
-    hasTimer: taskTimerEnabled.checked,
-    timerDuration: taskTimerEnabled.checked ? Number(taskTimerDuration.value) : 25,
+    hasTimer: isTaskTimerEnabled,
+    timerDuration: isTaskTimerEnabled ? Number(taskTimerDuration.value) : 25,
     remainingSeconds: null,
     timerEndsAt: null,
     timerRunning: false,
@@ -222,6 +234,21 @@ function renderTasks() {
     open.append(copy);
     open.addEventListener("click", () => openTaskDetails(task.id));
 
+    let timerButton = null;
+    if (task.hasTimer) {
+      timerButton = document.createElement("button");
+      timerButton.type = "button";
+      timerButton.className = "task-timer-toggle";
+      timerButton.dataset.running = String(task.timerRunning);
+      timerButton.disabled = task.completed;
+      timerButton.setAttribute(
+        "aria-label",
+        task.timerRunning ? `Pausar timer de ${task.title}` : `Iniciar timer de ${task.title}`,
+      );
+      timerButton.innerHTML = '<svg class="task-timer-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8-13-8Z"/></svg><svg class="task-timer-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM15 5h4v14h-4z"/></svg>';
+      timerButton.addEventListener("click", () => toggleTaskTimer(task, false));
+    }
+
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "task-delete";
@@ -229,7 +256,11 @@ function renderTasks() {
     remove.textContent = "×";
     remove.addEventListener("click", () => deleteTask(task.id));
 
-    item.append(check, open, remove);
+    item.append(check, open);
+    if (timerButton) {
+      item.append(timerButton);
+    }
+    item.append(remove);
     taskList.append(item);
 
     check.addEventListener("click", () => {
@@ -265,12 +296,15 @@ function openTaskDetails(taskId) {
 function renderTaskDetails(task) {
   detailTaskTitle.value = task.title;
   detailTaskPriority.value = task.priority;
-  detailTimerEnabled.checked = task.hasTimer;
+  detailTimerToggle.setAttribute("aria-expanded", String(task.hasTimer));
+  detailTimerToggle.setAttribute("aria-pressed", String(task.hasTimer));
+  detailTimerToggle.querySelector(".timer-config-indicator").textContent = task.hasTimer ? "✓" : "+";
   timerControls.hidden = !task.hasTimer;
   timerDuration.value = task.timerDuration;
   timerDuration.disabled = !task.hasTimer || task.timerRunning;
   timerDisplay.textContent = formatTime(getRemainingSeconds(task));
-  timerStartPause.textContent = task.timerRunning ? "Pausar" : "Iniciar";
+  timerStartPause.dataset.running = String(task.timerRunning);
+  timerStartPauseLabel.textContent = task.timerRunning ? "Pausar" : "Iniciar";
   timerStartPause.disabled = task.completed || !task.hasTimer;
   timerReset.disabled = !task.hasTimer;
 
@@ -300,11 +334,11 @@ taskDetailBackdrop.addEventListener("click", (event) => {
   }
 });
 
-detailTimerEnabled.addEventListener("change", () => {
+detailTimerToggle.addEventListener("click", () => {
   const task = getTask(selectedTaskId);
   if (!task) return;
 
-  task.hasTimer = detailTimerEnabled.checked;
+  task.hasTimer = !task.hasTimer;
   if (!task.hasTimer) {
     task.timerRunning = false;
     task.remainingSeconds = null;
@@ -330,11 +364,10 @@ taskDetailForm.addEventListener("submit", (event) => {
     return;
   }
 
-  if (detailTimerEnabled.checked && !timerDuration.reportValidity()) return;
+  if (task.hasTimer && !timerDuration.reportValidity()) return;
 
   task.title = title;
   task.priority = detailTaskPriority.value;
-  task.hasTimer = detailTimerEnabled.checked;
   if (!task.hasTimer) {
     task.timerRunning = false;
     task.remainingSeconds = null;
@@ -351,8 +384,7 @@ taskDetailForm.addEventListener("submit", (event) => {
   showToast("Alterações salvas.");
 });
 
-timerStartPause.addEventListener("click", () => {
-  const task = getTask(selectedTaskId);
+function toggleTaskTimer(task, useDetailDuration) {
   if (!task || !task.hasTimer || task.completed) return;
 
   if (task.timerRunning) {
@@ -360,9 +392,10 @@ timerStartPause.addEventListener("click", () => {
     task.timerRunning = false;
     task.timerEndsAt = null;
   } else {
-    if (!timerDuration.reportValidity()) return;
-
-    task.timerDuration = Number(timerDuration.value);
+    if (useDetailDuration) {
+      if (!timerDuration.reportValidity()) return;
+      task.timerDuration = Number(timerDuration.value);
+    }
     if (task.remainingSeconds === null || task.remainingSeconds <= 0) {
       task.remainingSeconds = task.timerDuration * 60;
     }
@@ -371,8 +404,15 @@ timerStartPause.addEventListener("click", () => {
   }
 
   syncTimerInterval();
-  renderTaskDetails(task);
+  if (selectedTaskId === task.id) {
+    renderTaskDetails(task);
+  }
   renderTasks();
+}
+
+timerStartPause.addEventListener("click", () => {
+  const task = getTask(selectedTaskId);
+  toggleTaskTimer(task, true);
 });
 
 timerReset.addEventListener("click", () => {

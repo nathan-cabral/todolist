@@ -50,10 +50,12 @@
         <p class="eyebrow">Terça-feira, 15 de dezembro</p>
         <h1 id="pageTitle">Meu dia</h1>
       </div>
-      <button class="add-task-button" id="addTaskButton" type="button">
-        <span aria-hidden="true">+</span>
-        <span>Adicionar tarefa</span>
-      </button>
+      <div class="topbar__actions" id="topbarActions">
+        <button class="add-task-button" id="addTaskButton" type="button">
+          <span aria-hidden="true">+</span>
+          <span>Adicionar tarefa</span>
+        </button>
+      </div>
     </header>
 
     <section class="content is-empty">
@@ -85,7 +87,8 @@
 
         <div class="task-list" id="taskList">
           <div class="empty-state" id="emptyState">
-            <h3>O que vamos fazer hoje?</h3>
+            <h3>O que vamos fazer hoje, Nathan?</h3>
+            <div id="emptyAddTaskButtonSlot"></div>
           </div>
         </div>
       </section>
@@ -108,19 +111,14 @@
           <option value="medium">Média</option>
           <option value="high">Alta</option>
         </select>
-        <button class="customization-toggle" id="customizationToggle" type="button" aria-expanded="false" aria-controls="customizationPanel">
-          Personalizar
-          <span aria-hidden="true">⌄</span>
+        <button class="timer-config-button" id="taskTimerToggle" type="button" aria-expanded="false" aria-pressed="false" aria-controls="taskTimerOptions">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg>
+          <span>Timer</span>
+          <span class="timer-config-indicator" aria-hidden="true">+</span>
         </button>
-        <div class="customization-panel" id="customizationPanel" hidden>
-          <label class="checkbox-label" for="taskTimerEnabled">
-            <input id="taskTimerEnabled" name="taskTimerEnabled" type="checkbox">
-            Adicionar timer
-          </label>
-          <div class="timer-duration-field" id="taskTimerOptions" hidden>
-            <label for="taskTimerDuration">Tempo do timer (minutos)</label>
-            <input id="taskTimerDuration" name="taskTimerDuration" type="number" min="1" max="240" value="25" required disabled>
-          </div>
+        <div class="timer-duration-field task-timer-options" id="taskTimerOptions" hidden>
+          <label for="taskTimerDuration">Tempo do timer (minutos)</label>
+          <input id="taskTimerDuration" name="taskTimerDuration" type="number" min="1" max="240" value="25" required disabled>
         </div>
         <div class="modal__actions">
           <button class="button-secondary" id="cancelModal" type="button">Cancelar</button>
@@ -148,11 +146,11 @@
         </select>
 
         <section class="timer-panel" aria-label="Timer da tarefa">
-          <h3>Timer</h3>
-          <label class="checkbox-label" for="detailTimerEnabled">
-            <input id="detailTimerEnabled" name="detailTimerEnabled" type="checkbox">
-            Adicionar timer
-          </label>
+          <button class="timer-config-button" id="detailTimerToggle" type="button" aria-expanded="false" aria-pressed="false" aria-controls="timerControls">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg>
+            <span>Timer</span>
+            <span class="timer-config-indicator" aria-hidden="true">+</span>
+          </button>
           <div id="timerControls" hidden>
             <div class="timer-duration-field">
               <label for="timerDuration">Tempo do timer (minutos)</label>
@@ -161,7 +159,11 @@
             <output class="timer-display" id="timerDisplay" aria-live="off">25:00</output>
             <p class="timer-status" id="timerStatus">Defina o tempo e inicie quando quiser.</p>
             <div class="timer-actions">
-              <button class="button-primary" id="timerStartPause" type="button">Iniciar</button>
+              <button class="button-primary" id="timerStartPause" type="button">
+                <svg class="timer-play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8-13-8Z"/></svg>
+                <svg class="timer-pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM15 5h4v14h-4z"/></svg>
+                <span id="timerStartPauseLabel">Iniciar</span>
+              </button>
               <button class="button-secondary" id="timerReset" type="button">Reiniciar</button>
             </div>
           </div>
